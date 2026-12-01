@@ -5,3 +5,4 @@ __pycache__/
 .ipynb_checkpoints/
 .venv/
 .jupyter_cache/
+test.ipynb

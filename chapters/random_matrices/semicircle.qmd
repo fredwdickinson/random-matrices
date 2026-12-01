@@ -1,0 +1,3 @@
+# The Semicircle
+
+{{< include /_macros.qmd >}}

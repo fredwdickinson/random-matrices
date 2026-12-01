@@ -33,3 +33,11 @@ div.sourceCode, pre code { font-size: 0.82em; }
   .quarto-title-meta          { margin-top: 1rem; }    // space below the subtitle
   .quarto-title-meta-contents { font-size: 1.2rem; }   // bigger name and date
 }
+
+// Hide the sidebar scrollbar but keep it scrollable.
+#quarto-sidebar {
+  scrollbar-width: none;            
+}
+#quarto-sidebar::-webkit-scrollbar {
+  display: none;                   
+}

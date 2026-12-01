@@ -1,0 +1,3 @@
+# Determinantal Structure
+
+{{< include /_macros.qmd >}}

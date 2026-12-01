@@ -1,0 +1,132 @@
+# Dyson Brownian Motion
+
+{{< include /_macros.qmd >}}
+
+```{pyodide}
+#| edit: false
+#| echo: false
+#| output: false
+import numpy as np
+import matplotlib.pyplot as plt
+```
+
+A central object in the study of stochastic processes is Brownian motion. To remind the reader, a standard Brownian motion can be understood as the random movement of a particle in an ambient space. The classical analogy is a drunken man's walk. More formally, if $B_t$ denotes a continuous path for $t \geq 0$, with some starting position $B_0 = \mu \in \mathbb{R}$, then Brownian motion is described by the trajectory $\{B_t\}_{t\geq 0}$ whose increments are
+
+(a) Gaussian: for all $s < t$, the increment $B_t - B_s \sim \mathcal{N}(0, t - s)$,
+(b) independent of all previous increments: for all $t_0 \leq t_1 \leq \cdots \leq t_N$, the increments $B_{t_j} - B_{t_{j-1}}$ are jointly independent for all $j = 1, 2, \dots, N$.
+
+For some time interval $[0, T]$ discretised into time steps of size $\Delta t$, we can simulate Brownian motion by adding an independent draw from $\mathcal{N}(0, \Delta t)$ at each step.
+
+::: {.callout-note collapse="true" appearance="minimal"}
+### Simple plotter function (collapsed).
+
+```{pyodide}
+#| edit: false
+def plot_bm(trajectory, title = "Brownian Motion"):
+    fig, ax = plt.subplots(figsize = (7, 3.75))
+    ax.plot(trajectory)
+
+    ax.set_xlabel("Timestep", fontsize = 12)
+    ax.set_ylabel("Position", fontsize = 12)
+    ax.set_title(title, fontsize = 14, fontweight = "bold")
+    
+    plt.show()
+    plt.close()
+```
+:::
+
+```{pyodide}
+T, num_steps = 1.0, 100 # Change as desired.
+dt = T/num_steps 
+trajectory = np.zeros((num_steps))
+
+# Set initial condition.
+trajectory[0] = 0 # Change as desired.
+for j in range(num_steps - 1):
+    trajectory[j + 1] = trajectory[j] + np.random.normal(0, np.sqrt(dt))
+
+plot_bm(trajectory)
+```
+
+It is simple to extend this illustration to an $N$-dimensional Brownian motion $B_t = (B_t^{(1)}, B_t^{(2)}, \dots, B_t^{(N)})$ by considering each trajectory independently.
+
+```{pyodide}
+T, num_steps = 1.0, 100 # Change as desired.
+dt = T/num_steps 
+N = 5 # Change dimension as desired.
+
+trajectory = np.zeros((num_steps, N))
+
+# Set initial condition.
+trajectory[0] = np.zeros(N) # Change as desired.
+for j in range(num_steps - 1):
+    trajectory[j + 1] = trajectory[j] + np.random.normal(0, np.sqrt(dt), size = N)
+
+plot_bm(trajectory)
+```
+
+This intermediate step is helpful to define Dyson Brownian motion (DBM), an extension of the $N$-dimensional standard Brownian motion in which trajectories repel each other. Let $\beta > 0$ act as an inverse temperature and consider particles $x(t) = (x_1(t), x_2(t), \dots, x_N(t))$ with some starting position $x(0)$ in the Weyl chamber $\mathbb{R}_{>}^N := \{x \in \mathbb{R}^N : x_1 < x_2 < \cdots < x_N\}$. Then the ($\beta$-)Dyson Brownian motion solves the system of stochastic differential equations
+$$
+dx_i(t) = \sqrt{\frac{2}{\beta N}} dB_i(t) + \frac{1}{N}\sum_{j \neq i} \frac{dt}{x_i(t) - x_j(t)}, \qquad i = 1, \dots, N.
+$$
+
+An excellent and very thorough discussion of (Dyson) Brownian motion is given in @tao2012topics. Note that here we have adopted a particular scaling convention seen through the factors $1/\sqrt{N}$ and $1/N$ in front of the Brownian motions and pairwise repulsion respectively.
+
+There are two major challenges in simulating DBM, both arising from the mechanism of pairwise repulsion between trajectories. The first is simply the $\mathcal{O}(N^2)$ computational cost of evaluating all interactions. It is possible to mitigate this cost by approximating interactions through variants of the fast multipole method (see @greengard1987fast), but these are only approximations and are often only favourable when the dimension $N$ is very large. The second challenge for simulating DBM is the instability of the repulsion: when two trajectories are very close, the energy of the system blows up. With a large kick from the Brownian noise, two trajectories may intersect, an event that almost surely does not happen in continuous time (at least for $\beta \geq 1$).
+
+A large part of this site is dedicated to exploring algorithms for effective simulation of DBM. Given below is a codeblock that uses the explicit Euler (Euler-Maruyama) discretisation of the SDE. Notice that trajectories cross very frequently, particularly when the dimension $N$ grows and/or when $\beta$, a parameter that in some sense describes the 'repulsion strength', is small (e.g. $\beta < 1$).
+
+::: {.callout-note collapse="true" appearance="minimal"}
+### Evaluate pairwise repulsion (collapsed).
+```{pyodide}
+#| edit: false
+def dbm_repulsion(x):
+    # Scaled repulsion between all particles.
+    N = x.shape[0]
+    repulsion = np.zeros(N)
+
+    for i in range(N):
+        for j in range(N):
+            if (i != j):
+                repulsion[i] += 1.0/(x[i] - x[j])
+
+    return repulsion/N # Scaled.
+```
+:::
+
+```{pyodide}
+T, num_steps = 1.0, 100 # Change as desired.
+dt = T/num_steps
+N = 20 # Change as desired.
+beta = 2 # Try smaller and larger values.
+
+trajectory = np.zeros((num_steps, N))
+trajectory[0] = np.linspace(-0.5, 0.5, N)
+
+for j in range(num_steps - 1):
+    noise = np.sqrt(2/(beta*N))*np.random.normal(0, np.sqrt(dt), size = N)
+    trajectory[j + 1] = trajectory[j] + noise + dbm_repulsion(trajectory[j])*dt
+
+plot_bm(trajectory, title = "Dyson Brownian Motion")
+```
+
+
+But why are we interested in simulating DBM, and what on earth does it have to do with random matrices?
+
+Keen readers will have noticed that the repulsion present in DBM is also apparent between the eigenvalues of the $\beta$-ensembles. Indeed, if we introduce a confining potential $V$ to DBM in order to prevent the trajectories from escaping to infinity, and consider the energy
+$$
+H_N(x) = \frac{1}{2}\sum_{i=1}^N V(x_i) - \frac{1}{N}\sum_{i<j}\log|x_i - x_j|,
+$$
+then the SDE becomes
+$$
+\begin{equation}\label{eq:langevin-dynamics}
+dx_i(t) = -\partial_{x_i} H_N(x) dt + \sqrt{\frac{2}{\beta N}}dB_i(t).\tag{$\spadesuit$}
+\end{equation}
+$$
+It can be shown that the equilibrium of this process is the Gibbs measure
+$$
+\mathbb{P}_N(dx) = \frac{1}{Z_N}\exp(-\beta N H_N(x))dx
+$$
+where $Z_N$ is a normalising constant^[That can be computed for some potentials, including the Gaussian case, through variants of the Selberg integral [@forrester2008importance].]. This is precisely the jpdf of the $\beta$-ensembles for a given potential $V$. Recall that for $V(x) = x^2/2$ and $\beta = 1, 2, 4$ we recover the eigenvalues of the Gaussian Orthogonal, Unitary, and Symplectic ensembles respectively (the GOE, GUE, and GSE).
+
+Thus Dyson Brownian motion can act as a Langevin sampler for the $\beta$-ensembles by simulating the dynamics (\ref{eq:langevin-dynamics}) and drawing samples once the chain has relaxed. Its computational cost is at best competitive with alternative approaches, but it can target the $\beta$-ensembles for any $\beta > 0$ and confining potential $V$, as well as being easily adapted to other ensembles such as the Ginibre ensembles. This flexibility is the true utility that DBM provides as a sampler.

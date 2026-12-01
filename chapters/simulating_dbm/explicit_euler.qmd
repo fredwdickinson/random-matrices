@@ -1,0 +1,3 @@
+# Explicit Euler
+
+{{< include /_macros.qmd >}}

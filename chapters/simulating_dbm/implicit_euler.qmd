@@ -1,0 +1,3 @@
+# Implicit Methods
+
+{{< include /_macros.qmd >}}

@@ -1,4 +1,4 @@
-# Eigenvalues and the $\beta$-Ensembles
+# The $\beta$-Ensembles
 
 {{< include /_macros.qmd >}}
 
@@ -20,7 +20,7 @@ $$
 \rho(\lambda_1, \dots, \lambda_N) \propto \exp\left(-\frac{1}{4\sigma^2}\sum_{j=1}^N \lambda_j^2\right)\prod_{j<k}|\lambda_k - \lambda_j| . 
 \end{equation}
 $$
-It can be instructive to first derive this jpdf for $2\times 2$ matrices before generalising to larger $N$; refer to [@livan2018introduction] for a clear guide. Extending the same argument to the GUE and GSE yields a similar result, and one can show that the generalised jpdf is
+It can be instructive to first derive this jpdf for $2\times 2$ matrices before generalising to larger $N$; refer to @livan2018introduction for a clear guide. Extending the same argument to the GUE and GSE yields a similar result, and one can show that the generalised jpdf is
 $$
 \begin{equation*}
     \rho(\lambda_1, \dots, \lambda_N) \propto \exp\left(-\frac{\beta}{4\sigma^2}\sum_{j=1}^N \lambda_j^2\right)\prod_{j<k}|\lambda_k - \lambda_j|^\beta

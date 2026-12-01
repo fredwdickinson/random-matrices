@@ -1,0 +1,3 @@
+# Optimal Scaling
+
+{{< include /_macros.qmd >}}

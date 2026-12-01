@@ -18,6 +18,21 @@ book:
       chapters:
         - chapters/gaussian_ensembles.qmd
         - chapters/eigenvalues.qmd
+        - chapters/dyson_brownian_motion.qmd
+    - part: "Random Matrices"
+      chapters:
+        - chapters/random_matrices/matrix_models.qmd
+        - chapters/random_matrices/semicircle.qmd
+        - chapters/random_matrices/microscopic.qmd
+        - chapters/random_matrices/tracy_widom.qmd 
+        - chapters/random_matrices/universality.qmd
+        - chapters/random_matrices/determinantal_structure.qmd
+    - part: "Simulating DBM"
+      chapters:
+        - chapters/simulating_dbm/explicit_euler.qmd
+        - chapters/simulating_dbm/mala.qmd
+        - chapters/simulating_dbm/implicit_euler.qmd
+        - chapters/simulating_dbm/scaling.qmd
     - references.qmd
 
 bibliography: references.bib

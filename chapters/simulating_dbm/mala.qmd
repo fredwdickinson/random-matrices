@@ -1,0 +1,3 @@
+# Metropolis Algorithms
+
+{{< include /_macros.qmd >}}

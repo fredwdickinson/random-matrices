@@ -1,0 +1,3 @@
+# Edge Fluctuation
+
+{{< include /_macros.qmd >}}
